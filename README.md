@@ -37,9 +37,11 @@ Naming scheme: `beadwork:<gerund>-<object>` — the verb says what you're doing,
 | **beadwork:logging-captures** | Rapidly logging bugs/tasks/features/ideas into a `bd` tracker during a capture/triage session — spawns research subagents to author well-formed beads (type, parent epic, label, provenance, acceptance criteria, `file:line` refs). |
 | **beadwork:writing-titles** | Creating/updating a `bd` issue — keeps titles tight (drops redundant prefixes, parentheticals, slash-lists, file paths). |
 
-### Hook
+### Hooks
 
 `hooks/epic-parent-reminder.sh` — a `PostToolUse(Bash)` hook. After a `bd update` / `bd close` / `bd reopen`, it surfaces the affected issue's **parent epic** (id, status, child-completion) so you can decide whether the epic's status needs updating. Fail-safe: never blocks the tool; exits silently when `bd`/`jq` are missing or the command isn't a beads state change.
+
+`hooks/remember-nudge.sh` — a `Stop` hook. Once per session, after real work (≥15 tool calls; set `BEADWORK_NUDGE_MIN_TOOLS` to change it), it asks Claude to save anything non-obvious it learned with `bd remember` before finishing. If there's nothing to save, Claude just finishes. Fail-safe: never loops (honours `stop_hook_active`); exits silently without `bd`/`jq`.
 
 ## Requirements
 

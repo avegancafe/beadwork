@@ -45,6 +45,21 @@ jobs:
           echo "$out"
           grep -q 'parent epic ws-abc \[status: open\]' <<<"$out"
 
+      - name: Shellcheck remember-nudge hook
+        run: shellcheck hooks/remember-nudge.sh
+
+      - name: Remember-nudge blocks once after real work, never loops
+        run: |
+          stub=$(mktemp -d); printf '#!/bin/sh\nexit 0\n' > "$stub/bd"; chmod +x "$stub/bd"
+          export PATH="$stub:$PATH" TMPDIR=$(mktemp -d)
+          long="$TMPDIR/long.jsonl"; for _ in $(seq 20); do echo '{"type":"tool_use"}'; done > "$long"
+          short="$TMPDIR/short.jsonl"; echo '{"type":"tool_use"}' > "$short"
+          echo "{\"session_id\":\"s1\",\"transcript_path\":\"$long\"}" | hooks/remember-nudge.sh | jq -e '.decision == "block"'
+          test -z "$(echo "{\"session_id\":\"s1\",\"transcript_path\":\"$long\"}" | hooks/remember-nudge.sh)"
+          test -z "$(echo "{\"session_id\":\"s2\",\"transcript_path\":\"$long\",\"stop_hook_active\":true}" | hooks/remember-nudge.sh)"
+          test -z "$(echo "{\"session_id\":\"s3\",\"transcript_path\":\"$short\"}" | hooks/remember-nudge.sh)"
+          test -z "$(echo 'not json' | hooks/remember-nudge.sh)"
+
       - name: Version matches CHANGELOG
         run: |
           manifest=$(jq -r .version .claude-plugin/plugin.json)

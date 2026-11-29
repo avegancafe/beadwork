@@ -21,12 +21,14 @@ Guidance for Claude Code when working **on this repository** (developing/maintai
    `plugin.json` (`manifest.hooks`) — that triggers a "Duplicate hooks file
    detected" error.
 3. **`hooks/hooks.json` carries both kinds of hook.** `modules` names the pane's
-   hooks module (`hooks/register.tsx`); `hooks` holds the classic `PostToolUse`
-   shell hook. Keep both keys in the one file.
-4. **The hook must stay fail-safe and executable.**
+   hooks module (`hooks/register.tsx`); `hooks` holds the classic shell hooks
+   (`PostToolUse` and `Stop`). Keep both keys in the one file.
+4. **The hooks must stay fail-safe and executable.**
    `hooks/epic-parent-reminder.sh` must exit 0 silently for non-`bd` commands,
    missing `bd`/`jq`, or repos without beads — it must never block the Bash tool.
-   Keep it `chmod +x`. Paths use `${CLAUDE_PLUGIN_ROOT}`, never `$HOME/.claude/...`.
+   `hooks/remember-nudge.sh` may block a Stop at most once per session and must
+   never loop (it honours `stop_hook_active`).
+   Keep both `chmod +x`. Paths use `${CLAUDE_PLUGIN_ROOT}`, never `$HOME/.claude/...`.
 
 ---
 
@@ -63,7 +65,8 @@ skills/logging-captures/          # Capture/triage logging workflow
 skills/writing-titles/            # Tight bead-title guidance
 hooks/hooks.json                  # modules: [register.tsx] + classic PostToolUse hook
 hooks/register.tsx                # The pane (Claude tasks + open beads), /beadwork
-hooks/epic-parent-reminder.sh     # The hook script (must stay executable)
+hooks/epic-parent-reminder.sh     # PostToolUse hook script (must stay executable)
+hooks/remember-nudge.sh           # Stop hook: once-per-session bd remember nudge
 types/index.d.ts                  # $.state contract for the pane
 tests/open-on-start.test.ts       # `claude plugin test .`: openOnStart opens the pane
 README.md                         # User-facing docs

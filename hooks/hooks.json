@@ -1,5 +1,7 @@
 {
-  "modules": ["./register.tsx"],
+  "modules": [
+    "./register.tsx"
+  ],
   "hooks": {
     "PostToolUse": [
       {
@@ -9,6 +11,16 @@
             "type": "command",
             "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/epic-parent-reminder.sh\"",
             "statusMessage": "Checking parent epic status"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/remember-nudge.sh\""
           }
         ]
       }
