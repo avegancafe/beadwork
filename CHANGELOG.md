@@ -4,6 +4,11 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres
 to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.5.0] - 2026-11-29
+
+### Added
+- `hooks/remember-nudge.sh`, a `Stop` hook. Once per session, after real work (≥15 tool calls by default; override with `BEADWORK_NUDGE_MIN_TOOLS`), it asks Claude to save anything non-obvious it learned with `bd remember` before finishing. It never loops (honours `stop_hook_active`) and exits silently without `bd`/`jq`.
+
 ## [2.4.1] - 2026-10-31
 
 ### Changed
